@@ -7,7 +7,7 @@ on:
   # Enquanto as mudancas nao estao juntas na versao principal desta copia, cada envio para o
   # rascunho tambem gera (o "Run workflow" so aparece para o que ja esta na principal).
   push:
-    branches: ["claude/project-thread-axgpk9"]
+    branches: ["claude/project-thread-axgpk9", "claude/project-thread-yrazqg"]
     paths-ignore: ["**.md"]
   workflow_dispatch:
     inputs:
@@ -18,6 +18,10 @@ on:
 
 jobs:
   gerar:
+    # 02/12/2026: a copia na organizacao nasce com permissao so de leitura; o fluxo chamado pede
+    # "contents: write" para publicar a versao, e sem isto o GitHub recusa antes de comecar.
+    permissions:
+      contents: write
     uses: ./.github/workflows/flutter-build.yml
     secrets: inherit
     with:
