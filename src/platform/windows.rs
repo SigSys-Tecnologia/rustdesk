@@ -1847,7 +1847,9 @@ copy /Y \"{tmp_path}\\Uninstall {app_name}.lnk\" \"{path}\\\"
         build_date = crate::BUILD_DATE,
         sleep = if debug { "timeout 300" } else { "" },
         dels = if debug { "" } else { &dels },
-        copy_exe = copy_exe_cmd(&src_exe, &exe, &path)?,
+        // 03/12/2026 (Acesso SigSys): o programa sai como rustdesk.exe, mas com outro nome de app o
+        // instalador procura "<nome>.exe"; sem renomear aqui, a instalacao terminava com "nao pode encontrar".
+        copy_exe = format!("{}{}", copy_exe_cmd(&src_exe, &exe, &path)?, rename_exe_cmd(&src_exe, &path)?),
         import_config = get_import_config(&exe),
     );
     run_cmds(
