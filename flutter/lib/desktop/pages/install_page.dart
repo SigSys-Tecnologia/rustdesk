@@ -153,148 +153,242 @@ class _InstallPageBodyState extends State<_InstallPageBody>
     );
   }
 
+  // 03/12/2026 (Acesso SigSys): tela de instalacao no padrao SigSys, compacta e com a marca
+  // (Daniel: "apresentacao premium compacta e muito profissional"). So o visual mudou: os
+  // mesmos campos e as mesmas acoes da tela original (install, selectInstallPath).
+  static const _azul = Color(0xFF003EF2);
+  static const _azulEscuro = Color(0xFF0A1F6B);
+
+  Widget _painelDaMarca() {
+    Widget item(IconData icone, String texto) => Row(children: [
+          Icon(icone, size: 15, color: Colors.white.withOpacity(0.9)),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(texto,
+                  style: TextStyle(
+                      fontSize: 12, color: Colors.white.withOpacity(0.92)))),
+        ]).marginOnly(bottom: 9);
+    return Container(
+      width: 250,
+      padding: const EdgeInsets.fromLTRB(24, 26, 22, 18),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_azul, _azulEscuro],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withOpacity(0.25),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4))
+              ],
+            ),
+            child: Image.asset('assets/sigsys_marca.png',
+                width: 58,
+                height: 58,
+                errorBuilder: (c, e, s) => const SizedBox(width: 58, height: 58)),
+          ),
+          const SizedBox(height: 18),
+          const Text('Acesso SigSys',
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  letterSpacing: -0.3)),
+          const SizedBox(height: 4),
+          Text('Suporte remoto da SigSys Tecnologia',
+              style: TextStyle(
+                  fontSize: 12, color: Colors.white.withOpacity(0.8))),
+          const SizedBox(height: 22),
+          item(Icons.verified_user_outlined, 'Conexão protegida, ponta a ponta'),
+          item(Icons.dns_outlined, 'Central própria da SigSys'),
+          item(Icons.key_outlined, 'Só entra quem tiver a sua senha'),
+          const Spacer(),
+          Text('© ${DateTime.now().year} SigSys Tecnologia em Sistemas',
+              style: TextStyle(
+                  fontSize: 10, color: Colors.white.withOpacity(0.65))),
+        ],
+      ),
+    );
+  }
+
+  Widget _opcao(RxBool option, String label) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(6),
+      onTap: () => btnEnabled.value ? option.value = !option.value : null,
+      child: Row(children: [
+        Obx(() => Checkbox(
+              visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              activeColor: _azul,
+              value: option.value,
+              onChanged: (v) =>
+                  btnEnabled.value ? option.value = !option.value : null,
+            ).marginOnly(right: 8)),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
+      ]).paddingSymmetric(vertical: 3),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final double em = 13;
     final isDarkTheme = MyTheme.currentThemeMode() == ThemeMode.dark;
+    final suave = isDarkTheme ? Colors.white60 : const Color(0xFF5D6A7A);
+    final borda = isDarkTheme ? Colors.white24 : const Color(0xFFE4E9F0);
+    final botao = OutlinedButton.styleFrom(
+      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    );
     return Scaffold(
-        backgroundColor: null,
-        body: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(translate('Installation'),
-                  style: Theme.of(context).textTheme.headlineMedium),
-              Table(
-                columnWidths: const {
-                  0: IntrinsicColumnWidth(),
-                  2: IntrinsicColumnWidth(),
-                },
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      backgroundColor: null,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _painelDaMarca(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(28, 24, 28, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TableRow(
-                    children: [
-                      Text('${translate('Installation Path')}:')
-                          .marginOnly(right: 10),
-                      TextField(
+                  const Text('Instalar neste computador',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(
+                      'Instalado, o número deste computador fica sempre o mesmo.',
+                      style: TextStyle(fontSize: 12, color: suave)),
+                  const SizedBox(height: 18),
+                  Text('PASTA',
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          color: suave)),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    Expanded(
+                      child: TextField(
                         controller: controller,
                         readOnly: true,
+                        style: const TextStyle(fontSize: 13),
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.all(0.75 * em),
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 11),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
-                      ).workaroundFreezeLinuxMint().marginOnly(right: 10),
-                      Obx(
-                        () => OutlinedButton.icon(
-                          icon: Icon(Icons.folder_outlined, size: 16),
+                      ).workaroundFreezeLinuxMint(),
+                    ),
+                    const SizedBox(width: 8),
+                    Obx(() => OutlinedButton.icon(
+                          icon: const Icon(Icons.folder_outlined, size: 15),
                           onPressed:
                               btnEnabled.value ? selectInstallPath : null,
-                          style: buttonStyle,
-                          label: Text(translate('Change Path')),
-                        ),
-                      ),
-                    ],
+                          style: botao,
+                          label: const Text('Alterar'),
+                        )),
+                  ]),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller,
+                    builder: (context, value, child) =>
+                        InstallDirectoryWarning(directoryPath: value.text),
                   ),
-                  TableRow(
-                    children: [
-                      const SizedBox.shrink(),
-                      ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: controller,
-                        builder: (context, value, child) =>
-                            InstallDirectoryWarning(directoryPath: value.text),
-                      ).marginOnly(right: 10),
-                      const SizedBox.shrink(),
-                    ],
-                  ),
-                ],
-              ).marginSymmetric(vertical: 2 * em),
-              Option(startmenu, label: 'Create start menu shortcuts')
-                  .marginOnly(bottom: 7),
-              Option(desktopicon, label: 'Create desktop icon')
-                  .marginOnly(bottom: 7),
-              Option(printer, label: 'Install {$appName} Printer'),
-              Container(
-                  padding: EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDarkTheme
-                        ? Color.fromARGB(135, 87, 87, 90)
-                        : Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.info_outline_rounded, size: 32)
-                          .marginOnly(right: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(translate('agreement_tip'))
-                              .marginOnly(bottom: em),
+                  const SizedBox(height: 14),
+                  _opcao(desktopicon, 'Criar ícone na Área de Trabalho'),
+                  _opcao(startmenu, 'Criar atalho no menu Iniciar'),
+                  _opcao(printer, 'Instalar a impressora do Acesso SigSys'),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: borda),
+                    ),
+                    child: Row(children: [
+                      Icon(Icons.info_outline_rounded, size: 18, color: suave),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Wrap(children: [
+                          Text('Ao instalar, você concorda com o ',
+                              style: TextStyle(fontSize: 11.5, color: suave)),
                           InkWell(
                             hoverColor: Colors.transparent,
                             onTap: () => launchUrlString(
-                                'https://rustdesk.com/privacy.html'),
-                            child: Tooltip(
-                              message: 'https://rustdesk.com/privacy.html',
-                              child: Row(children: [
-                                Icon(Icons.launch_outlined, size: 16)
-                                    .marginOnly(right: 5),
-                                Text(
-                                  translate('End-user license agreement'),
-                                  style: const TextStyle(
-                                      decoration: TextDecoration.underline),
-                                )
-                              ]),
-                            ),
+                                'https://github.com/SigSys-Tecnologia/rustdesk'),
+                            child: const Text('acordo de licença',
+                                style: TextStyle(
+                                    fontSize: 11.5,
+                                    color: _azul,
+                                    decoration: TextDecoration.underline)),
                           ),
-                        ],
-                      )
-                    ],
-                  )).marginSymmetric(vertical: 2 * em),
-              Row(
-                children: [
-                  Expanded(
-                    // NOT use Offstage to wrap LinearProgressIndicator
-                    child: Obx(() => showProgress.value
-                        ? LinearProgressIndicator().marginOnly(right: 10)
-                        : Offstage()),
+                          Text('.',
+                              style: TextStyle(fontSize: 11.5, color: suave)),
+                        ]),
+                      ),
+                    ]),
                   ),
-                  Obx(
-                    () => OutlinedButton.icon(
-                      icon: Icon(Icons.close_rounded, size: 16),
-                      label: Text(translate('Cancel')),
-                      onPressed: cancelEnabled.value
-                          ? () => windowManager.close()
-                          : null,
-                      style: buttonStyle,
-                    ).marginOnly(right: 10),
-                  ),
-                  Obx(
-                    () => ElevatedButton.icon(
-                      icon: Icon(Icons.done_rounded, size: 16),
-                      label: Text(translate('Accept and Install')),
-                      onPressed: btnEnabled.value ? install : null,
-                      style: buttonStyle,
+                  const SizedBox(height: 16),
+                  Obx(() => showProgress.value
+                      ? const LinearProgressIndicator(color: _azul)
+                          .marginOnly(bottom: 12)
+                      : const SizedBox(height: 0)),
+                  Row(children: [
+                    Obx(() => TextButton(
+                          onPressed: cancelEnabled.value
+                              ? () => windowManager.close()
+                              : null,
+                          child: Text('Cancelar',
+                              style: TextStyle(fontSize: 13, color: suave)),
+                        )),
+                    const Spacer(),
+                    Offstage(
+                      offstage: bind.installShowRunWithoutInstall(),
+                      child: Obx(() => OutlinedButton(
+                            onPressed: btnEnabled.value
+                                ? () => bind.installRunWithoutInstall()
+                                : null,
+                            style: botao,
+                            child: const Text('Usar sem instalar'),
+                          ).marginOnly(right: 8)),
                     ),
-                  ),
-                  Offstage(
-                    offstage: bind.installShowRunWithoutInstall(),
-                    child: Obx(
-                      () => OutlinedButton.icon(
-                        icon: Icon(Icons.screen_share_outlined, size: 16),
-                        label: Text(translate('Run without install')),
-                        onPressed: btnEnabled.value
-                            ? () => bind.installRunWithoutInstall()
-                            : null,
-                        style: buttonStyle,
-                      ).marginOnly(left: 10),
-                    ),
-                  ),
+                    Obx(() => ElevatedButton.icon(
+                          icon: const Icon(Icons.download_done_rounded,
+                              size: 16),
+                          label: const Text('Instalar'),
+                          onPressed: btnEnabled.value ? install : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _azul,
+                            foregroundColor: Colors.white,
+                            textStyle: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 13, horizontal: 18),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                          ),
+                        )),
+                  ]),
                 ],
-              )
-            ],
-          ).paddingSymmetric(horizontal: 4 * em, vertical: 3 * em),
-        ));
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> install() async {
